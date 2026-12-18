@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CosmoLingua — космическая академия английского</title>
+<meta name="description" content="CosmoLingua — веб-платформа для изучения английского языка студентами и будущими космонавтами: тренажёр лексики, материалы NASA и класс для преподавателя в одном окне.">
+<meta name="theme-color" content="#050816">
+<meta property="og:title" content="CosmoLingua — космическая академия английского">
+<meta property="og:description" content="Тренажёр, материалы NASA и класс для преподавателя в одном окне. 13 тем NASA, 71 подтема, 598 слов, 8 типов заданий.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050816'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%2300d4ff' stroke-width='5'/%3E%3Cellipse cx='32' cy='32' rx='27' ry='9' fill='none' stroke='%237c5cff' stroke-width='4' transform='rotate(-24 32 32)'/%3E%3Ccircle cx='50' cy='22' r='4' fill='%2300d4ff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #050816;
+    --bg-2: #0a1026;
+    --surface: rgba(255, 255, 255, 0.045);
+    --surface-strong: rgba(255, 255, 255, 0.08);
+    --border: rgba(160, 190, 255, 0.16);
+    --text: #e9edff;
+    --muted: #9aa6c9;
+    --accent: #00d4ff;
+    --accent-2: #7c5cff;
+    --accent-3: #2ee6a6;
+    --radius: 20px;
+    --maxw: 1160px;
+    --font: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(100% - 40px, var(--maxw)); margin: 0 auto; }
+
+  #stars {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: -2; pointer-events: none;
+  }
+  .nebula {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  }
+  .nebula::before, .nebula::after {
+    content: ""; position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5;
+  }
+  .nebula::before {
+    width: 620px; height: 620px; left: -220px; top: -240px;
+    background: radial-gradient(circle, rgba(124, 92, 255, .55), transparent 65%);
+  }
+  .nebula::after {
+    width: 720px; height: 720px; right: -260px; top: 360px;
+    background: radial-gradient(circle, rgba(0, 212, 255, .3), transparent 65%);
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(5, 8, 22, 0.72);
+    border-bottom: 1px solid rgba(160, 190, 255, 0.1);
+  }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 68px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 19px; letter-spacing: .01em; color: var(--text);
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    background: radial-gradient(circle at 30% 25%, #16306b, #070c22 70%);
+    border: 1px solid rgba(0, 212, 255, .45);
+    display: grid; place-items: center;
+  }
+  .brand-mark svg { width: 24px; height: 24px; }
+  .brand small {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+    color: var(--muted); text-transform: uppercase; display: block; line-height: 1;
+    margin-top: 2px;
+  }
+  .nav { display: flex; align-items: center; gap: 26px; }
+  .nav a { color: var(--muted); font-size: 15px; }
+  .nav a:hover { color: var(--text); text-decoration: none; }
+  .nav .btn { color: #041018; }
+  .menu-toggle {
+    display: none; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; width: 42px; height: 42px;
+    font-size: 20px; line-height: 1; cursor: pointer;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 13px 22px; border-radius: 999px; font-weight: 650; font-size: 15.5px;
+    border: 1px solid transparent; cursor: pointer; text-decoration: none;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn-primary {
+    color: #041018;
+    background: linear-gradient(100deg, #00d4ff, #6ea8ff 55%, #9d7dff);
+    box-shadow: 0 8px 30px rgba(0, 180, 255, .28);
+  }
+  .btn-primary:hover { box-shadow: 0 12px 38px rgba(0, 180, 255, .4); }
+  .btn-ghost {
+    color: var(--text); background: var(--surface); border-color: var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface-strong); border-color: rgba(0, 212, 255, .45); }
+  .btn-sm { padding: 9px 17px; font-size: 14.5px; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    padding: 96px 0 76px;
+  }
+  .hero::after {
+    content: ""; display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 212, 255, .35), rgba(124, 92, 255, .35), transparent);
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .17em; text-transform: uppercase;
+    color: #9ad9ff;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(0, 212, 255, .07); border: 1px solid rgba(0, 212, 255, .32);
+  }
+  .eyebrow::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .hero h1 {
+    margin: 26px 0 18px;
+    font-size: clamp(46px, 8.2vw, 104px);
+    line-height: .98; letter-spacing: -.035em; font-weight: 800;
+    background: linear-gradient(100deg, #7ff0ff 0%, #37b8ff 35%, #a98bff 75%, #e4d6ff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    max-width: 12ch;
+  }
+  .hero .lead {
+    margin: 0 0 14px; font-size: clamp(19px, 2.4vw, 25px); line-height: 1.42;
+    color: var(--text); max-width: 860px;
+  }
+  .hero .sub {
+    margin: 0 0 34px; font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 760px;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .hero-actions .hint { font-size: 14px; color: var(--muted); margin-left: 4px; }
+
+  .stats {
+    margin-top: 58px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  }
+  .stat {
+    padding: 20px 22px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .stat b {
+    display: block; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.05;
+    letter-spacing: -.02em; font-weight: 750;
+    background: linear-gradient(100deg, #7ff0ff, #a98bff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stat span { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
+
+  /* Sections */
+  .section { padding: 86px 0; position: relative; }
+  .section + .section { border-top: 1px solid rgba(160, 190, 255, .08); }
+  .section-head { max-width: 760px; margin-bottom: 44px; }
+  .section-head .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: #89b7ee; margin: 0 0 14px;
+  }
+  .section-head h2 {
+    margin: 0 0 14px; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.08;
+    letter-spacing: -.025em; font-weight: 750;
+  }
+  .section-head p { margin: 0; color: var(--muted); font-size: 17.5px; line-height: 1.6; }
+
+  .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card {
+    position: relative; overflow: hidden;
+    padding: 28px; border-radius: var(--radius);
+    background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .025));
+    border: 1px solid var(--border);
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 212, 255, .55), transparent);
+    opacity: .7;
+  }
+  .card .num {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .16em; color: #8ad8ff;
+    text-transform: uppercase; display: block; margin-bottom: 18px;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+  .card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .card li { position: relative; padding-left: 20px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .card li::before {
+    content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(0, 212, 255, .7);
+  }
+  .card .big {
+    font-size: 13px; color: #9ad9ff; font-family: var(--mono); letter-spacing: .04em;
+    margin-top: 18px; display: block;
+  }
+
+  /* Audience */
+  .audience { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .aud {
+    display: flex; gap: 18px; align-items: flex-start;
+    padding: 22px 24px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .aud .ico {
+    flex: none; width: 44px; height: 44px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: rgba(0, 212, 255, .09); border: 1px solid rgba(0, 212, 255, .25);
+  }
+  .aud .ico svg { width: 24px; height: 24px; }
+  .aud h3 { margin: 0 0 4px; font-size: 18px; }
+  .aud p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+
+  /* Screenshots */
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .shot {
+    margin: 0; border-radius: 18px; overflow: hidden; cursor: zoom-in;
+    background: #0a1026; border: 1px solid var(--border);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  button.shot { padding: 0; width: 100%; text-align: left; color: inherit; font: inherit; display: block; }
+  .shot:hover { transform: translateY(-3px); border-color: rgba(0, 212, 255, .45); box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+  .shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; }
+  .shot figcaption {
+    padding: 13px 18px; font-size: 14px; color: var(--muted);
+    border-top: 1px solid rgba(160, 190, 255, .1);
+    display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+  }
+  .shot figcaption b { color: var(--text); font-weight: 600; font-size: 15px; }
+  .shot figcaption span { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: #7fa4d4; white-space: nowrap; }
+
+  /* Architecture strip */
+  .tech {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px;
+  }
+  .tech div {
+    padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  }
+  .tech dt {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: #8ad8ff; margin-bottom: 8px;
+  }
+  .tech dd { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.5; }
+  .tech dd strong { display: block; color: var(--text); font-weight: 600; font-size: 16px; margin-bottom: 2px; }
+
+  /* Docs */
+  .docs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .doc {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 24px; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+    border: 1px solid var(--border); color: var(--text);
+    transition: border-color .16s ease, transform .16s ease;
+  }
+  .doc:hover { text-decoration: none; border-color: rgba(0, 212, 255, .5); transform: translateY(-2px); }
+  .doc .ext {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: #8ad8ff; text-transform: uppercase;
+  }
+  .doc b { font-size: 18px; font-weight: 650; }
+  .doc span { color: var(--muted); font-size: 14.5px; }
+  .doc .arrow { margin-top: 12px; color: var(--accent); font-size: 14.5px; }
+
+  /* Team / final */
+  .team {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  .person {
+    padding: 22px 24px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border);
+  }
+  .person b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .person span { color: var(--muted); font-size: 15px; }
+  .team-note { margin-top: 18px; color: var(--muted); font-size: 15px; }
+  .team-note b { color: var(--text); font-weight: 600; }
+
+  .final-cta {
+    margin-top: 56px; padding: 40px; border-radius: 24px;
+    background:
+      radial-gradient(600px 260px at 12% 0%, rgba(124, 92, 255, .3), transparent 65%),
+      radial-gradient(560px 260px at 88% 100%, rgba(0, 212, 255, .22), transparent 65%),
+      rgba(255, 255, 255, .03);
+    border: 1px solid rgba(0, 212, 255, .22);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .final-cta h2 { margin: 0 0 8px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -.02em; line-height: 1.15; }
+  .final-cta p { margin: 0; color: var(--muted); font-size: 16px; max-width: 620px; }
+
+  footer {
+    padding: 34px 0 44px; border-top: 1px solid rgba(160, 190, 255, .1);
+    color: var(--muted); font-size: 13.5px; line-height: 1.6;
+  }
+  .footer-inner { display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; align-items: flex-start; }
+  footer p { margin: 0; max-width: 760px; }
+
+  /* Lightbox */
+  dialog.shot-dialog {
+    padding: 0; border: 1px solid rgba(0, 212, 255, .3); border-radius: 16px;
+    background: #070c1c; color: var(--text); max-width: min(1200px, 94vw); width: 94vw;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .7);
+  }
+  dialog.shot-dialog::backdrop { background: rgba(2, 5, 14, .82); backdrop-filter: blur(4px); }
+  .dlg-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 12px 16px; border-bottom: 1px solid rgba(160, 190, 255, .12);
+  }
+  .dlg-top b { font-size: 15px; font-weight: 600; }
+  .dlg-close {
+    background: var(--surface-strong); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 14px;
+  }
+  .dlg-close:hover { border-color: rgba(0, 212, 255, .5); }
+  dialog.shot-dialog img { width: 100%; height: auto; max-height: 82vh; object-fit: contain; background: #0a1026; }
+
+  @media (max-width: 900px) {
+    .cards-3 { grid-template-columns: 1fr; }
+    .docs { grid-template-columns: 1fr; }
+    .tech { grid-template-columns: repeat(2, 1fr); }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .menu-toggle { display: inline-grid; place-items: center; }
+    .nav {
+      display: none; position: absolute; left: 20px; right: 20px; top: 76px;
+      flex-direction: column; align-items: stretch; gap: 6px; padding: 14px;
+      background: rgba(8, 13, 32, .97); border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+    }
+    .nav.open { display: flex; }
+    .nav a { padding: 11px 12px; border-radius: 10px; font-size: 16px; }
+    .nav a:hover { background: var(--surface); }
+    .nav .btn { margin-top: 6px; }
+    .hero { padding: 64px 0 56px; }
+    .audience, .shots, .team { grid-template-columns: 1fr; }
+    .section { padding: 64px 0; }
+    .final-cta { padding: 28px 22px; }
+  }
+  @media (max-width: 460px) {
+    .stats { grid-template-columns: 1fr; }
+    .tech { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="nebula" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="CosmoLingua — на главную">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="14" stroke="#00d4ff" stroke-width="5"/><ellipse cx="32" cy="32" rx="27" ry="9" stroke="#7c5cff" stroke-width="4" transform="rotate(-24 32 32)"/><circle cx="50" cy="22" r="4" fill="#00d4ff"/></svg>
+      </span>
+      <span>CosmoLingua<small>Mercury 2026</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Меню">☰</button>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a href="#features">Возможности</a>
+      <a href="#audience">Кому подходит</a>
+      <a href="#screens">Интерфейс</a>
+      <a href="#docs">Документы</a>
+      <a class="btn btn-primary btn-sm" href="app.html">Открыть платформу</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">конкурс «Меркурий» · проектная работа</span>
+      <h1>CosmoLingua</h1>
+      <p class="lead">Космическая академия английского: тренажёр, материалы NASA и класс для преподавателя в одном окне.</p>
+      <p class="sub">Веб-платформа для студентов и подготовки будущих космонавтов: технический английский на реальных текстах и видео NASA, восемь типов упражнений и рабочее место преподавателя — без установки и сервера.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="app.html">Открыть платформу →</a>
+        <a class="btn btn-ghost" href="docs/cosmolingua-mercury.pdf" target="_blank" rel="noopener">Документация PDF</a>
+        <span class="hint">Работает в браузере</span>
+      </div>
+      <div class="stats" aria-label="Проект в цифрах">
+        <div class="stat"><b>13</b><span>тем NASA</span></div>
+        <div class="stat"><b>71</b><span>подтема-параграф</span></div>
+        <div class="stat"><b>598</b><span>слов с переводом</span></div>
+        <div class="stat"><b>8</b><span>типов заданий</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Три продукта в одном окне</p>
+        <h2>Учиться, читать NASA и вести класс — не переключаясь</h2>
+        <p>Слова, тексты, видео и проверка заданий собраны в одном инструменте: преподаватель не собирает материалы вручную, а студент сразу видит результат.</p>
+      </div>
+      <div class="cards-3">
+        <article class="card">
+          <span class="num">01 · Тренажёр</span>
+          <h3>Восемь типов заданий из одного словаря</h3>
+          <p>Перевод в обе стороны, написание, сборка слова, аудирование, пропуск в тексте, соединение пар и понимание текста. Дистракторы подбираются из той же темы.</p>
+          <span class="big">4 базовые темы · 8 слов в каждой · счёт и история</span>
+        </article>
+        <article class="card">
+          <span class="num">02 · Материалы NASA</span>
+          <h3>От МКС и орбит до Марса и связи</h3>
+          <p>Адаптированные тексты уровней A2–B1, словарь с переводом, три вопроса на понимание и пять видеоуроков из медиатеки NASA — прямые mp4 без рекламы.</p>
+          <span class="big">13 тем · 71 подтема · 598 слов · 5 видеоуроков</span>
+        </article>
+        <article class="card">
+          <span class="num">03 · Класс</span>
+          <h3>Инструменты преподавателя</h3>
+          <p>Чат класса, материалы пяти видов — видео, конспект, аудио, схема и ссылка, задания с автопроверкой и видеовстреча прямо в браузере.</p>
+          <span class="big">Код присоединения · статистика · Jitsi</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="audience">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Целевая аудитория</p>
+        <h2>Кому это нужно</h2>
+        <p>Платформа рассчитана на тех, кому английский нужен для учёбы, научной работы и международных экипажей.</p>
+      </div>
+      <div class="audience">
+        <article class="aud">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+          <div><h3>Студенты вузов</h3><p>Английский для профессиональной и научной коммуникации.</p></div>
+        </article>
+        <article class="aud">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+          <div><h3>Будущие космонавты и инженеры</h3><p>Подготовка к обучению и работе в международных экипажах.</p></div>
+        </article>
+        <article class="aud">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 3.5-4 3 2.5L18 8"/></svg></span>
+          <div><h3>Слушатели программ подготовки</h3><p>Технический английский на реальных миссиях NASA.</p></div>
+        </article>
+        <article class="aud">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v11H3z"/><path d="M8 21h8"/><path d="M12 16v5"/></svg></span>
+          <div><h3>Преподаватели</h3><p>Готовые материалы и автоматическая проверка заданий.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="screens">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Интерфейс</p>
+        <h2>Тёмная космическая тема</h2>
+        <p>Звёздное небо, стеклянные карточки и неоновые акценты. Цвет работает и как обратная связь: правильный ответ подсвечивается зелёным, ошибка — розовым.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot" role="button" tabindex="0" data-title="Главный экран" data-src="docs/img/fig1.png">
+          <img src="docs/img/fig1.png" alt="Главный экран CosmoLingua: разделы «Тренажёр» и «Материалы NASA»" width="1280" height="720">
+          <figcaption><b>Главный экран</b><span>01 / 04</span></figcaption>
+        </figure>
+        <figure class="shot" role="button" tabindex="0" data-title="Задание «Сборка слова»" data-src="docs/img/fig2.png">
+          <img src="docs/img/fig2.png" alt="Задание «Сборка слова» в тренажёре" width="1280" height="720">
+          <figcaption><b>Задание «Сборка слова»</b><span>02 / 04</span></figcaption>
+        </figure>
+        <figure class="shot" role="button" tabindex="0" data-title="Урок NASA с видео" data-src="docs/img/fig3.png">
+          <img src="docs/img/fig3.png" alt="Параграф урока NASA с текстом, видео и словарём" width="1280" height="720">
+          <figcaption><b>Урок NASA с видео</b><span>03 / 04</span></figcaption>
+        </figure>
+        <figure class="shot" role="button" tabindex="0" data-title="Чат класса" data-src="docs/img/fig4.png">
+          <img src="docs/img/fig4.png" alt="Чат класса внутри платформы" width="1280" height="720">
+          <figcaption><b>Чат класса</b><span>04 / 04</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Архитектура</p>
+        <h2>Один файл — без установки и сервера</h2>
+        <p>Вся платформа — один HTML-файл с HTML, CSS и JavaScript. Данные хранятся локально в браузере, поэтому её можно открыть с диска или с GitHub Pages.</p>
+      </div>
+      <dl class="tech">
+        <div><dt>Стек</dt><dd><strong>HTML5 · CSS3 · JavaScript</strong>Без фреймворков, сборки и зависимостей.</dd></div>
+        <div><dt>Данные</dt><dd><strong>localStorage</strong>Пользователи, классы, чат, материалы, задания.</dd></div>
+        <div><dt>Сервисы</dt><dd><strong>Web Speech · Jitsi · NASA</strong>Синтез речи, видеовстречи и видео.</dd></div>
+        <div><dt>Доступ</dt><dd><strong>Браузер</strong>Видео и видеовстречи требуют подключения к сети.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="docs">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Материалы проекта</p>
+        <h2>Документация и презентация</h2>
+        <p>Документ для конкурса «Меркурий» и презентация для защиты с заметками докладчика. Файлы можно открыть или скачать.</p>
+      </div>
+      <div class="docs">
+        <a class="doc" href="docs/cosmolingua-mercury.pdf" target="_blank" rel="noopener">
+          <span class="ext">PDF</span>
+          <b>Документация проекта</b>
+          <span>Полный текст работы, 21 страница: введение, основная часть, бизнес-модель, заключение.</span>
+          <span class="arrow">Открыть PDF →</span>
+        </a>
+        <a class="doc" href="docs/cosmolingua-mercury.docx" download>
+          <span class="ext">Word · DOCX</span>
+          <b>Документация (Word)</b>
+          <span>Редактируемая версия документа для правок и печати.</span>
+          <span class="arrow">Скачать DOCX →</span>
+        </a>
+        <a class="doc" href="docs/cosmolingua-mercury-final-v2.pptx" download>
+          <span class="ext">PowerPoint · PPTX</span>
+          <b>Презентация к защите</b>
+          <span>18 слайдов в космическом стиле и текст выступления в заметках докладчика.</span>
+          <span class="arrow">Скачать PPTX →</span>
+        </a>
+      </div>
+
+      <div class="team" style="margin-top: 34px">
+        <div class="person"><b>Лешан Татьяна Леонидовна</b><span>Проблема · методика · материалы NASA</span></div>
+        <div class="person"><b>Деревягина Дарья Александровна</b><span>Продукт · архитектура · класс · бизнес-модель</span></div>
+      </div>
+      <p class="team-note"><b>Руководитель проекта:</b> Юренская Светлана Алексеевна. РЭУ им. Г.В. Плеханова, Высшая инженерная школа «Новые материалы и технологии», Москва, 2026.</p>
+
+      <div class="final-cta">
+        <div>
+          <h2>Готовы показать прототип вживую</h2>
+          <p>Откройте платформу и пройдите параграф NASA или задание тренажёра прямо в браузере.</p>
+        </div>
+        <a class="btn btn-primary" href="app.html">Открыть платформу →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p>Материалы NASA используются как общественное достояние с указанием источника. Платформа не является официальным продуктом NASA и не использует его символику.</p>
+    <p>© 2026 · CosmoLingua · конкурс «Меркурий»</p>
+  </div>
+</footer>
+
+<dialog class="shot-dialog" id="shotDialog" aria-label="Просмотр скриншота">
+  <div class="dlg-top">
+    <b id="dlgTitle">Скриншот</b>
+    <button class="dlg-close" type="button" id="dlgClose">Закрыть</button>
+  </div>
+  <img id="dlgImg" alt="">
+</dialog>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.getElementById('stars');
+  if (canvas && canvas.getContext) {
+    var ctx = canvas.getContext('2d');
+    var stars = [];
+    var w = 0, h = 0, dpr = 1;
+    function makeStars() {
+      var count = Math.max(90, Math.min(260, Math.round((w * h) / 9000)));
+      stars = [];
+      for (var i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.4 + 0.25,
+          a: Math.random() * 0.7 + 0.2,
+          s: Math.random() * 0.14 + 0.03,
+          p: Math.random() * Math.PI * 2
+        });
+      }
+    }
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      makeStars();
+    }
+    function draw(t) {
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < stars.length; i++) {
+        var st = stars[i];
+        var tw = reduce ? st.a : st.a * (0.72 + 0.28 * Math.sin(t / 900 + st.p));
+        ctx.globalAlpha = tw;
+        ctx.fillStyle = i % 7 === 0 ? '#8fe8ff' : i % 11 === 0 ? '#c4b5ff' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (!reduce) {
+          st.y -= st.s;
+          if (st.y < -2) { st.y = h + 2; st.x = Math.random() * w; }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    var raf = null;
+    function loop(t) {
+      draw(t || 0);
+      raf = requestAnimationFrame(loop);
+    }
+    resize();
+    window.addEventListener('resize', function () { resize(); draw(0); });
+    if (reduce) { draw(0); } else { raf = requestAnimationFrame(loop); }
+    document.addEventListener('visibilitychange', function () {
+      if (reduce) return;
+      if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = null; }
+      else if (!raf) { raf = requestAnimationFrame(loop); }
+    });
+  }
+
+  var toggle = document.querySelector('.menu-toggle');
+  var nav = document.getElementById('nav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.textContent = open ? '✕' : '☰';
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target && e.target.tagName === 'A') {
+        nav.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = '☰';
+      }
+    });
+  }
+
+  var dialog = document.getElementById('shotDialog');
+  var dlgImg = document.getElementById('dlgImg');
+  var dlgTitle = document.getElementById('dlgTitle');
+  var dlgClose = document.getElementById('dlgClose');
+  function openShot(el) {
+    if (!dialog || !dlgImg) return;
+    var src = el.getAttribute('data-src');
+    var title = el.getAttribute('data-title') || 'Скриншот';
+    dlgImg.src = src;
+    dlgImg.alt = title;
+    dlgTitle.textContent = title;
+    if (dialog.showModal) { dialog.showModal(); } else { window.location.href = src; }
+  }
+  document.querySelectorAll('.shot').forEach(function (el) {
+    el.addEventListener('click', function () { openShot(el); });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openShot(el); }
+    });
+  });
+  if (dlgClose) dlgClose.addEventListener('click', function () { dialog.close(); });
+  if (dialog) dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+})();
+</script>
+</body>
+</html>
